@@ -1,0 +1,28 @@
+# Local context and reasoning (not for the public repo)
+CLAUDE.md
+
+
+# Environment and secrets
+.env
+.env.*
+
+# Scratch and local notes
+scratch/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ML artifacts and experiment tracking
+*.safetensors
+wandb/
+.cache/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
