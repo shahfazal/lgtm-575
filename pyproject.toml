@@ -1,0 +1,23 @@
+[project]
+name = "lgtm-575"
+version = "0.0.0"
+description = "Eval-first harness and Gemma 4 E4B fine-tune for 5-7-5 haiku PR reviews."
+requires-python = ">=3.9"
+dependencies = [
+    "pyphen",
+    "wordfreq",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+# Not an installable package yet; deps are managed but the repo itself is not
+# built/installed. pytest finds `harness` via pythonpath below. Revisit at ship.
+package = false
+
+[tool.pytest.ini_options]
+# Put the repo root on sys.path so tests can `from harness.syllables import ...`
+# without an editable install. Replaces a bare root conftest.py.
+pythonpath = ["."]
+testpaths = ["tests"]
