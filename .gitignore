@@ -2,12 +2,17 @@
 CLAUDE.md
 
 
+
+
 # Environment and secrets
 .env
 .env.*
 
 # Scratch and local notes
 scratch/
+
+# Claude Code local config
+.claude/
 
 # Python
 __pycache__/
@@ -20,6 +25,9 @@ venv/
 *.safetensors
 wandb/
 .cache/
+
+# Raw downloaded datasets (large; reproducible from public sources)
+data/raw/
 
 # OS
 .DS_Store
