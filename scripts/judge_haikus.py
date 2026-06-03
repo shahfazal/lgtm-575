@@ -1,16 +1,19 @@
-"""Run metric #1 (syllable validity) over the teacher's haiku candidates.
+"""Run metric #1 (syllable validity) over a set of haiku candidates.
 
-Run: .venv/bin/python scripts/judge_haikus.py
+Run: .venv/bin/python -m scripts.judge_haikus [path]
+  default path: data/teacher_probe.json
+  loop output:  .venv/bin/python -m scripts.judge_haikus data/teacher_loop.json
 
-Reads data/teacher_probe.json, scores each haiku with is_valid_haiku, and
-prints per-haiku line counts + validity plus the aggregate 5-7-5 pass rate.
-This is the harness checking the teacher, no eyeballing.
+Scores each haiku with is_valid_haiku and prints per-haiku line counts +
+validity plus the aggregate 5-7-5 pass rate. The harness checking the teacher,
+no eyeballing.
 """
 import json
+import sys
 
 from harness.syllables import is_valid_haiku
 
-PROBE = "data/teacher_probe.json"
+PROBE = sys.argv[1] if len(sys.argv) > 1 else "data/teacher_probe.json"
 
 
 def main():
