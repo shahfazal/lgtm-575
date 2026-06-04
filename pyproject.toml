@@ -7,6 +7,7 @@ dependencies = [
     "pyphen",
     "wordfreq",
     "pyarrow",
+    "sentence-transformers",
 ]
 
 [dependency-groups]

@@ -83,3 +83,58 @@ deterministic component that can count steers the stochastic component that
 cannot. This makes the syllable metric the engine of data generation, not just a
 scorer. Open risk: it depends on the model being able to revise toward a target
 count when handed the number, which is not yet proven.
+
+## Finding 2: the loop teaches form, with no SFT and no RL
+
+Date: 2026-06-03
+
+We built the generate-check-revise loop. Per row: the teacher drafts a haiku; the
+syllable checker scores each line; the failing lines and their real counts are fed
+back surgically ("line 1 is 8, keep line 2, fix line 3 to 5"); the model revises;
+cap of three rounds; keep the closest attempt if it never converges. It runs in
+one Modal container, greedy decoding, about 50 lines, no fine-tuning of any kind.
+
+Result on the 20-row probe: valid 5-7-5 went from 0 to 5. The rows that did not
+converge are mostly off by a single syllable with the issue intact, so roughly 17
+of 20 are one trim from valid. The deeper finding is the off-by-one oscillation:
+even handed the exact count, the model gets close and cannot reliably close the
+last syllable (6, then 5, then 4, then 6 again). The deterministic checker can
+measure the gap perfectly and cannot install the capability to close it; a human
+handles the last mile. The eval stopped being only a judge and became a teacher.
+
+## Finding 3: measuring relevance, and the measure overruling the frontier model
+
+Date: 2026-06-03
+
+Metric #3 (embedding cosine of haiku vs source review, with a shuffled-pair floor)
+validated cleanly: real-pair mean 0.517, shuffle floor 0.091, gap 0.426. The
+shared-code-vocabulary trap we feared did not materialize (the floor is near
+zero), and we know that because we built the floor to measure it instead of
+assuming.
+
+Then the result that is the project in one number. The assistant (a frontier
+model) had eyeballed the looped haikus and judged "relevance held." The measure
+disagreed. Mean similarity to the source review fell from 0.589 (first draft) to
+0.517 (after the loop); the worst rows fell about 0.25 (row 1: 0.77 to 0.52). The
+revision loop, chasing 5-7-5, measurably eroded fidelity to the source on about
+half the rows. Fifty lines of declarative code corrected the confident gut of a
+30B-class judge. The thesis demonstrated on the analyst, not the artifact.
+
+The mechanism is visible in the text. Relevance survives when the haiku keeps its
+anchor terms (identifiers, key nouns) and trims only filler; it drops when the
+syllable squeeze forces paraphrasing the substance, because there is no filler
+left. Row 17 kept `api_key` and `x-oasst-user` and held at 0.85; row 1 had one
+anchor and generic words, paraphrased them to fit, and fell to 0.52. A tension
+surfaced: the anchors that preserve meaning are exactly the backtick identifiers
+the one-identifier rule wants to limit.
+
+It is erosion, not collapse: the finals at 0.52 still sit far above the 0.09
+floor, still clearly on their issue. The full measured tradeoff: the loop buys
+form (0 to 5 valid, about 17 curatable) at a content cost (mean relevance down
+0.07, worst rows down 0.25). Honesty caveat: the "10 of 20 dropped" count depends
+on a 0.05 threshold knob; the robust facts are the mean drop and the handful of
+large, unambiguous ones.
+
+Open: metric #4 (catching on-topic-but-degraded haiku) is weakened as a need,
+because metric #3 already caught row 15's repetition as a relevance drop (0.42 to
+0.28).
