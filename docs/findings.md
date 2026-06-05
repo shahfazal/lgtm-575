@@ -138,3 +138,35 @@ large, unambiguous ones.
 Open: metric #4 (catching on-topic-but-degraded haiku) is weakened as a need,
 because metric #3 already caught row 15's repetition as a relevance drop (0.42 to
 0.28).
+
+## Finding 4: the category metric is the soft one, and the harness says so
+
+Date: 2026-06-04
+
+Metric #2: a zero-shot classifier (bart-large-mnli) reads each haiku's category,
+compares it to the source review's comment_type, and scores the set with macro-F1
+against a majority-class baseline (headline on the 4 collapsed classes).
+
+On the 20-row probe: classifier macro-F1 0.376, majority baseline 0.143, gap
++0.233. The positive gap is the trustworthy part, the classifier reads real
+signal and beats "always guess the majority class." But 0.376 absolute is weak,
+and the confusion matrix shows why: a sparse diagonal and a "suggestion" sink,
+terse generic haikus fall into suggestion (performance to suggestion, 3 of 4). The
+76%-suggestion skew reappears at the classification level, not just at sampling.
+
+The number stays soft, and cannot be fixed at this stage, because of the
+conflation D-004 predicted. A disagreement between classifier and source label can
+be (1) the haiku genuinely lost the category, (2) bart-mnli unable to read a
+category from 17 syllables, or (3) the source label itself being noisy
+(machine-assigned). Concrete case: row 15 (source-labeled performance: "Inline the
+install / no extra code just run it / ...") was classified suggestion, and the
+classifier may be more right than the source there. When two noisy processes
+disagree, the number cannot say who is wrong.
+
+So across the three metrics: #1 (form) is crisp, #3 (relevance) is strong and
+validated, #2 (category) is the soft one, and the harness is honest about it. It
+reports the gap over baseline and names the conflation instead of dressing 0.376
+up as accuracy. The real metric #2 needs the planned 100 hand-labeled held-out
+examples to give a human anchor; until then it is the honest-negative metric.
+Calibrated honesty across all three, three different and openly-stated confidence
+levels, is the thesis.
