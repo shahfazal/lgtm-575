@@ -170,3 +170,27 @@ up as accuracy. The real metric #2 needs the planned 100 hand-labeled held-out
 examples to give a human anchor; until then it is the honest-negative metric.
 Calibrated honesty across all three, three different and openly-stated confidence
 levels, is the thesis.
+
+## Finding 5: the relevance-aware loop, a strict win
+
+Date: 2026-06-04
+
+v1 traded meaning for form (Finding 3). v2 adds a second deterministic check: a
+revision is accepted only when it is valid 5-7-5 AND has not drifted from the
+source review (relevance within 0.05 of the draft). Two deterministic checkers
+now steer the model, on form and on meaning, both running in-container.
+
+On the same 20-row probe: valid 5-7-5 stayed 5/20 (the model's counting ceiling
+is unchanged), but relevance went UP, mean 0.589 (draft) to 0.626 (final), 0/20
+drifted, the validity gap widened to 0.538. Tiers: 5 ideal (valid and faithful),
+15 faithful drafts (relevance kept, form left for a human). Zero valid-but-drifted
+haiku, the v1 failure mode, eliminated by design.
+
+The conclusion: the second guardrail did not raise the auto-valid ceiling (~25%,
+the model still cannot reliably count), but it made every output faithful instead
+of drifted. v2 is the data-generation tool: run it, take the ideal pairs, and
+form-fix the faithful drafts by hand (keep the anchors, trim the filler). Nothing
+drifted ever enters the training set. The tier ranking was then flipped so
+faithfulness always beats form even in the fallback, a faithful-invalid haiku is
+kept over a valid-but-drifted one, because the former is cheap to finish and the
+latter is bad training data.

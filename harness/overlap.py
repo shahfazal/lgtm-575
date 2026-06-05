@@ -32,6 +32,15 @@ def similarity_matrix(haikus, reviews):
     return util.cos_sim(h, r).tolist()
 
 
+def similarity(text_a, text_b):
+    """Cosine similarity between two texts (a single pair)."""
+    from sentence_transformers import util
+
+    model = _get_model()
+    embs = model.encode([text_a, text_b], normalize_embeddings=True)
+    return float(util.cos_sim(embs[0], embs[1])[0][0])
+
+
 def discrimination(matrix):
     """Given the NxN similarity matrix, measure how well the metric separates
     real pairs from the shared-vocabulary floor. Return a dict with:

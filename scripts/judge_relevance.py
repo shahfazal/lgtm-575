@@ -11,11 +11,12 @@ Reads the one-shot drafts (teacher_probe.json) and the looped finals
 This is the number that replaces eyeballing "relevance held."
 """
 import json
+import sys
 
 from harness.overlap import discrimination, similarity_matrix
 
 DRAFTS = "data/teacher_probe.json"
-FINALS = "data/teacher_loop.json"
+FINALS = sys.argv[1] if len(sys.argv) > 1 else "data/teacher_loop.json"
 
 
 def _diagonal(matrix):
