@@ -5,7 +5,7 @@ or the README), then this reads it directly: no network, no flaky API, fully
 reproducible. Filters to Python rows within the comment-length cap and caps each
 repo for diversity; pipeline.sample then picks the balanced per-category set.
 """
-import glob
+import os
 import sys
 from collections import Counter, defaultdict
 
@@ -13,29 +13,37 @@ import pyarrow.parquet as pq
 
 CATEGORIES = ("bug", "security", "performance", "refactor", "suggestion")
 MAX_COMMENT_CHARS = 400
-RAW_GLOB = "data/raw/**/*.parquet"
+# Explicit per-split paths. The earlier glob matched any parquet under data/raw,
+# which became ambiguous once the test split was also downloaded; name the split.
+SPLIT_PATHS = {
+    "train": "data/raw/data/comment-generation/train/train-00000-of-00001.parquet",
+    "test": "data/raw/data/comment-generation/test/test-00000-of-00001.parquet",
+}
 _FIELDS = (
     "before_code", "after_code", "diff_context", "reviewer_comment",
     "comment_type", "repo_name", "file_path",
 )
 
-_DOWNLOAD_HINT = (
-    "no parquet under data/raw/. Download it once with:\n"
-    "  hf download ronantakizawa/codereview-bench "
-    "data/comment-generation/train/train-00000-of-00001.parquet "
-    "--repo-type dataset --local-dir data/raw"
-)
+
+def _download_hint(split):
+    rel = SPLIT_PATHS[split].split("data/raw/", 1)[-1]
+    return (
+        f"no {split} parquet at {SPLIT_PATHS[split]}. Download it once with:\n"
+        f"  hf download ronantakizawa/codereview-bench {rel} "
+        "--repo-type dataset --local-dir data/raw"
+    )
 
 
 def _log(msg):
     print(msg, file=sys.stderr, flush=True)
 
 
-def load_python_pool(max_per_repo=2):
-    matches = glob.glob(RAW_GLOB, recursive=True)
-    if not matches:
-        raise FileNotFoundError(_DOWNLOAD_HINT)
-    path = matches[0]
+def load_python_pool(split="train", max_per_repo=2):
+    if split not in SPLIT_PATHS:
+        raise ValueError(f"unknown split {split!r}; expected one of {tuple(SPLIT_PATHS)}")
+    path = SPLIT_PATHS[split]
+    if not os.path.exists(path):
+        raise FileNotFoundError(_download_hint(split))
     _log(f"reading {path}")
 
     table = pq.read_table(path, columns=list(_FIELDS) + ["language"])
@@ -48,6 +56,15 @@ def load_python_pool(max_per_repo=2):
     usable = [r for r in py if len(r.get("reviewer_comment") or "") <= MAX_COMMENT_CHARS]
     _log(f"  {len(usable):>6} within the {MAX_COMMENT_CHARS}-char comment cap")
     _log(f"         full Python category mix: {dict(Counter(r['comment_type'] for r in usable))}")
+
+    # max_per_repo=None returns the uncapped usable pool; callers that need a
+    # per-category diversity guard (the full draw) apply it inside the
+    # stratified draw instead, so the majority class cannot eat a repo's budget.
+    if max_per_repo is None:
+        pool = [{k: r.get(k) for k in _FIELDS} for r in usable]
+        repos = len(set(r["repo_name"] for r in pool))
+        _log(f"  {len(pool):>6} usable rows, uncapped, across {repos} repos")
+        return pool
 
     pool = []
     per_repo = defaultdict(int)
