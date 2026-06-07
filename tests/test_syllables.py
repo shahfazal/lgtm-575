@@ -32,3 +32,19 @@ def test_wrong_syllables_invalid():
 def test_wrong_line_count_invalid():
     # Not three lines, so not a haiku regardless of syllables.
     assert is_valid_haiku("only two\nlines here").valid is False
+
+
+def test_trailing_punctuation_does_not_add_syllables():
+    # A word-final "s." made pyphen hyphenate scan-s. and count 2; the period is
+    # not spoken, so edge punctuation is stripped before counting.
+    assert count_line("scans.").syllables == 1
+    assert count_line("scans.").syllables == count_line("scans").syllables
+    assert count_line("tests.").syllables == 1
+    # whole line: "No more wide scans." is 4, not 5.
+    assert count_line("No more wide scans.").syllables == 4
+
+
+def test_trailing_punctuation_clears_spurious_low_confidence():
+    # "found." was flagged low-confidence because the period made it an unknown
+    # token; stripping the period lets the known-word check recognize it.
+    assert count_line("found.").low_confidence == []

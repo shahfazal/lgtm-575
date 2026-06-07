@@ -6,10 +6,18 @@ agreement with human counting is measured separately on a calibration set and
 reported. A low-confidence flag annotates tokens the counter does not
 recognize, but validity stays a clean binary.
 """
+import string
 from dataclasses import dataclass, field
 from wordfreq import zipf_frequency
 
 import pyphen
+
+# Punctuation to strip from a token's edges before counting. None of it is
+# spoken, and leaving it attached made pyphen hyphenate a word-final "s." as its
+# own chunk (scans. -> scan-s. -> 2). Underscore is excluded so the snake_case
+# decomposition below still sees its separators. Edges only: internal dots in
+# self.y_axis are preserved.
+_EDGE_PUNCT = string.punctuation.replace("_", "") + "—–…“”‘’"
 
 # Acronym / abbreviation overrides. pyphen is a hyphenator, not a syllable
 # counter, and counts these as 1 (api -> 1, spoken 3). Seed list grows from
@@ -63,6 +71,9 @@ def count_line(line: str) -> LineCount:
     flagged = []
     tokens = line.split()
     for token in tokens:
+        token = token.strip(_EDGE_PUNCT)
+        if not token:
+            continue  # token was pure punctuation (a lone dash, an ellipsis)
         if "_" in token:
             sn_split = token.split("_")
             for sn in sn_split:

@@ -194,3 +194,116 @@ drifted ever enters the training set. The tier ranking was then flipped so
 faithfulness always beats form even in the fallback, a faithful-invalid haiku is
 kept over a valid-but-drifted one, because the former is cheap to finish and the
 latter is bad training data.
+
+**Correction (2026-06-07):** the valid count above is wrong. It was 4 of 20, not
+5, and the ideal tier was 4, not 5. One haiku (row 0) passed as valid only
+because the syllable counter had a punctuation bug that inflated its middle line
+from 6 to 7 (see Finding 7). The corrected numbers do not change the conclusion
+(relevance still rose, nothing drifted, v2 still a strict win over v1), but the
+headline auto-valid rate is 4/20, and the metric the whole project trusts was
+over-reporting itself until a live spot-check caught it.
+
+## Finding 6: the loop was banking the expensive-to-fix candidate, and a human spot-check caught it
+
+Date: 2026-06-04
+
+(Likely blog Part 2 material, not Part 1: this is a finding about the
+data-generation loop's own selection logic, one layer in from the headline
+metrics.)
+
+The full teacher pass over the 200-row training pool was running live. Reading
+the streaming log by eye, a row looked wrong: the printed haiku had a ten-syllable
+middle line, yet the revision lines just above it read 5-7-6. It looked like the
+syllable counter had miscounted. It had not. The counter was right, and the
+spot-check had caught something better than a counter bug.
+
+The loop keeps the best candidate across the draft and its revisions and prints
+that one, not the last attempt. Two candidates can both be "faithful" (relevance
+held, form not yet valid), and the tiebreak inside that tier was pure relevance.
+So the draft, at 5-10-5 with relevance 0.67, beat its own revision at 5-7-6 with
+relevance 0.65, and the loop banked the ten-syllable version to gain 0.02
+relevance. A second row showed the same cut: among faithful candidates it kept
+6-7-7 (relevance 0.87) over 4-7-5 (relevance 0.84), discarding a haiku that was a
+single trim from valid for a relevance difference that is noise.
+
+This is backwards for the one thing the faithful tier exists to feed: human
+curation. A 4-7-5 haiku is a one-syllable trim; a 5-10-5 is surgery on the middle
+line. Form-distance is curation labor, and the loop was maximizing it. Worse, only
+the single best candidate is saved, so the cheaper-to-fix revision was not merely
+unselected; it was gone, unrecoverable at curation time.
+
+The fix is one term in the selection key: within a tier, break ties by distance
+from 5-7-5 first, then by relevance. Verified offline on both observed rows before
+re-running: row one now keeps 5-7-6, row two now keeps 4-7-5, and the
+drifted-valid candidate is still correctly rejected, so the faithfulness-beats-form
+ordering from Finding 5 is untouched. The deterministic syllable checker, already
+the engine of generation (Finding 2) and a guardrail on form, now also chooses
+which faithful candidate is cheapest for a human to finish. The eval keeps taking
+on jobs: judge, then teacher, then curator of its own output.
+
+Two smaller lessons banked. First, the log printed no syllable counts next to the
+final haiku, which is exactly why the flaw could masquerade as a counter bug; the
+loop now prints the kept candidate's counts on its own line, so which revision won
+is always visible. Second, this surfaced from a human reading the live stream, not
+from a metric: the harness measures what it is pointed at, and a person watching
+the run is still the thing that notices the harness is pointed slightly wrong.
+Honest caveat: the pass was stopped within the first tens of rows, so we do not
+have a count of how many of the 200 the old tiebreak would have mis-banked; the
+re-run starts clean with the fix in place.
+
+## Finding 7: the checker we trust had two counting bugs, and they were inflating its own metric
+
+Date: 2026-06-07
+
+(Part 2 material. This is the deepest cut of the project's thesis: the
+deterministic checker, the thing we hold up as the honest ground truth that
+catches the model's lies, was itself lying a little, and only a human reading the
+live run caught it.)
+
+The same full-pass run that surfaced the tiebreak flaw (Finding 6) surfaced two
+bugs in the syllable counter itself, metric #1, the crisp foundational metric.
+Both came from the same root cause: the counter tokenized on whitespace and
+handed each token to pyphen with its punctuation still attached.
+
+1. A word-final "s" before a period: pyphen hyphenates "scans." as "scan-s." and
+   counts 2. So any plural or third-person verb ending a line ("scans.",
+   "tests.", "calls.") got a phantom syllable. Common in terse code-review haiku.
+2. A standalone em-dash token: "network — name or state wrong" splits on
+   whitespace into a lone "—", which pyphen counts as a 1-syllable word (no ascii
+   hyphen to split on, so the count-hyphens-plus-one rule returns 1). Every lone
+   dash added a syllable.
+
+Both bugs inflate counts, and an inflated count is not harmless: it turns a true
+6 into a 7. On a line whose target is 7, that makes an invalid line look valid.
+
+The consequence was concrete. Re-scoring the v2 probe with the fixed counter moved
+Finding 5's headline from 5 of 20 valid to 4 of 20. Row 0
+("Container can't join / network — name or state wrong / `network_name` issue")
+had been recorded as a valid, ideal 5-7-5. Its middle line is six syllables; the
+lone em-dash had been counted as the seventh. The checker had been over-reporting
+the very metric it exists to report. Finding 1 (0 of 20) did not move; those
+drafts were never close, so no phantom syllable could rescue them.
+
+The fix is one line: strip edge punctuation from each token before counting, and
+skip a token that was nothing but punctuation. Choosing the broad strip (all edge
+punctuation, not just sentence-ending marks) mattered: a conservative strip would
+have fixed the "s." bug and missed the em-dash bug entirely, because an em-dash is
+not sentence punctuation. The broad choice caught a second bug we had not yet
+found. Two regression tests pin both cases.
+
+Three things worth keeping from this:
+
+- A metric validated on 20 rows is sampled, not validated. The bugs were latent on
+  the homogeneous probe and only fell out when the full 200-row pass met the real
+  diversity of the data. The generation run doubles as a stress test of the
+  harness, and hardening the checker on real text is substantive eval work, not a
+  detour from it.
+- The bug was caught by a human reading the live stream, not by a test or a metric.
+  The harness measures what it is pointed at; a person watching is still what
+  notices it is pointed slightly wrong. The earlier logging gap (no syllable counts
+  printed next to the kept haiku) is what let it hide as long as it did; the loop
+  now prints them.
+- We corrected a number we had already written down and would have defended. That
+  is the whole argument of the project, turned on the project itself: trust the
+  deterministic check over the gut, including when the deterministic check is ours
+  and the gut is too.

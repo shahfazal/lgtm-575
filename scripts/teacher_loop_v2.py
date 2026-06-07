@@ -7,8 +7,11 @@ RELEVANCE_TOL below the draft). Two deterministic checkers now steer the model,
 on form and on meaning. The syllable checker and the embedding model both run
 in-container next to the teacher.
 
-Run: modal run scripts/teacher_loop_v2.py
-Reads data/probe_set.json, writes data/teacher_loop_v2.json.
+Run (probe, 20 rows):  modal run scripts/teacher_loop_v2.py
+Run (full pass, 200):  modal run scripts/teacher_loop_v2.py \
+                           --in-path data/train_pool.json \
+                           --out-path data/train_pool_haikus.json
+Defaults read data/probe_set.json and write data/teacher_loop_v2.json.
 """
 import json
 from collections import Counter
@@ -76,7 +79,22 @@ def _revise_msg(haiku, result, drifted, review):
     return "\n\n".join(parts)
 
 
-@app.function(gpu="A100-80GB", image=image, volumes={"/cache": cache}, timeout=3600)
+def _form_distance(counts):
+    """Total syllables away from 5-7-5; large when not exactly three lines.
+
+    Used to break ties WITHIN a tier: among equally-faithful candidates, the
+    one closest to 5-7-5 is cheapest for a human to trim, so it is preferred
+    over a more-relevant but more-distorted one. A 0.02 relevance edge is noise;
+    a three-syllable surgery versus a one-syllable trim is real curation labor.
+    """
+    if len(counts) != 3:
+        return 99
+    return sum(abs(c - t) for c, t in zip(counts, TARGETS))
+
+
+# timeout headroom for the 200-row full pass (~36 min expected; 90 min cap so a
+# slow run is not killed mid-pass and the whole spend lost).
+@app.function(gpu="A100-80GB", image=image, volumes={"/cache": cache}, timeout=5400)
 def run_loop(rows, max_revisions=MAX_REVISIONS):
     import os
 
@@ -122,8 +140,13 @@ def run_loop(rows, max_revisions=MAX_REVISIONS):
         rel = similarity(haiku, review)
         rel0 = rel  # the draft sets the relevance bar
 
-        best_score = (tier(result.valid, rel, rel0), rel)
-        best = {"haiku": haiku, "valid": result.valid, "relevance": rel}
+        # selection key: (tier, then closest-to-5-7-5, then most relevant). The
+        # form-distance term only bites within a tier (valid candidates are all
+        # distance 0), so it leaves the faithfulness-beats-form ordering intact
+        # and just stops a worse-form candidate from winning on a noise-level
+        # relevance edge.
+        best_score = (tier(result.valid, rel, rel0), -_form_distance(result.counts), rel)
+        best = {"haiku": haiku, "valid": result.valid, "relevance": rel, "counts": result.counts}
         print(f"\n[{i}/{len(rows)}] {row['comment_type']} :: {row['repo_name'].split('/')[-1]}", flush=True)
         print(f"  draft  counts={result.counts} rel={rel:.2f}", flush=True)
 
@@ -136,10 +159,10 @@ def run_loop(rows, max_revisions=MAX_REVISIONS):
             result = is_valid_haiku(haiku)
             rel = similarity(haiku, review)
             it += 1
-            score = (tier(result.valid, rel, rel0), rel)
+            score = (tier(result.valid, rel, rel0), -_form_distance(result.counts), rel)
             if score > best_score:
                 best_score = score
-                best = {"haiku": haiku, "valid": result.valid, "relevance": rel}
+                best = {"haiku": haiku, "valid": result.valid, "relevance": rel, "counts": result.counts}
             print(f"  rev {it}  counts={result.counts} rel={rel:.2f}  [{TAG[score[0]]}]", flush=True)
 
         out.append({
@@ -149,6 +172,8 @@ def run_loop(rows, max_revisions=MAX_REVISIONS):
             "tier": {3: "ideal", 2: "faithful", 1: "drifted_valid", 0: "drifted_invalid"}[best_score[0]],
             "iterations": it,
         })
+        print(f"  kept   counts={best['counts']} rel={best['relevance']:.2f}  "
+              f"[{TAG[best_score[0]]}]", flush=True)
         for ln in best["haiku"].splitlines():
             if ln.strip():
                 print(f"    {ln}", flush=True)
@@ -156,16 +181,16 @@ def run_loop(rows, max_revisions=MAX_REVISIONS):
 
 
 @app.local_entrypoint()
-def main():
-    with open(PROBE_IN) as f:
+def main(in_path: str = PROBE_IN, out_path: str = OUT):
+    with open(in_path) as f:
         rows = json.load(f)
     print(f"running the relevance-aware loop over {len(rows)} rows ...")
     results = run_loop.remote(rows)
-    with open(OUT, "w") as f:
+    with open(out_path, "w") as f:
         json.dump(results, f, indent=2)
 
     n_valid = sum(1 for r in results if r["valid"])
     tiers = Counter(r["tier"] for r in results)
-    print(f"\nwrote {len(results)} to {OUT}")
+    print(f"\nwrote {len(results)} to {out_path}")
     print(f"  valid 5-7-5: {n_valid}/{len(results)}")
     print(f"  tiers: {dict(tiers)}")
