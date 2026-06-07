@@ -1,0 +1,191 @@
+{
+  "0": {
+    "decision": "fix",
+    "haiku": "Return `log_data`,\nmetadata, ConsoleMe flower\nclearer insight, seen."
+  },
+  "1": {
+    "decision": "fix",
+    "haiku": "Pass `data` only,\nhandle keys elsewhere\u2014cleaner,\nsimpler and clearer."
+  },
+  "2": {
+    "decision": "fix",
+    "haiku": "No debug lost here,\n`assert_allclose` keeps it clean\u2014\n`err_msg` optional."
+  },
+  "3": {
+    "decision": "drop"
+  },
+  "4": {
+    "decision": "fix",
+    "haiku": "Call for reuse here:\nabstract `bool_converter` like\n`_to_int_list`'s style."
+  },
+  "5": {
+    "decision": "fix",
+    "haiku": "`cache_dir` can be str\n`Path()` fixes `/` operator\n`TypeError` in paths"
+  },
+  "6": {
+    "decision": "fix",
+    "haiku": "Why use `inject_*`?\n`rename_permissions` cleaner\u2014\nsimple, direct, clear."
+  },
+  "7": {
+    "decision": "fix",
+    "haiku": "No need for that note\u2014\n`rtree` comes with the requirements,\njust use it, no more."
+  },
+  "8": {
+    "decision": "fix",
+    "haiku": "No `Args` section here,\nMissing docs for `new_url` too\u2014\nAdd them all, please, now."
+  },
+  "9": {
+    "decision": "fix",
+    "haiku": "No need for `ynum` here\nLoop through `self.y_axis.numbers`\nRotate `num` right away"
+  },
+  "10": {
+    "decision": "fix",
+    "haiku": "Don't expose jupyter width\nKeep hidden from command line\n`--jupyter_width` internal"
+  },
+  "11": {
+    "decision": "fix",
+    "haiku": "Comment on Date32/Date64\nRemoved for float to int tests\nStill worth keeping it?"
+  },
+  "12": {
+    "decision": "fix",
+    "haiku": "The cache needs peak height\nWithout it, load fails silently\nFix the missing check"
+  },
+  "13": {
+    "decision": "fix",
+    "haiku": "Transform returns list,\neach item transformed by default\u2014\n`map_items` controls it."
+  },
+  "14": {
+    "decision": "fix",
+    "haiku": "Ran command, no more\nDon't guess fail from exit code\nKeep it simple, clear"
+  },
+  "15": {
+    "decision": "fix",
+    "haiku": "Dispatch outside if\nEvent fires even for uncached thread\n`raw_thread_update` all"
+  },
+  "16": {
+    "decision": "fix",
+    "haiku": "Network output varies\u2014\nlist or dict, not just tensor.\nUse a `Callable` for all."
+  },
+  "17": {
+    "decision": "fix",
+    "haiku": "Start with log_data,\nAdd metadata as you go,\nSet `function` in it."
+  },
+  "18": {
+    "decision": "fix",
+    "haiku": "Add helper to `KafkaVersion`\nCheck version with a clean method\nAvoid inline checks now"
+  },
+  "19": {
+    "decision": "fix",
+    "haiku": "No assignees \u2192 `Dear ,`\nBot misses all\u2014add fallback\nSkip, but notify"
+  },
+  "20": {
+    "decision": "fix",
+    "haiku": "Broadcast on kernel,\nfaster than `tensor.to` on GPU,\nsave CPU-GPU move."
+  },
+  "21": {
+    "decision": "fix",
+    "haiku": "`tip_shape` passed in kwargs\n`ArrowTriangleTip` default\n`add_tip` gets its shape"
+  },
+  "22": {
+    "decision": "fix",
+    "haiku": "`set` slows performance\nin scenes that have many mobjects\n`add_to_back` rarely used"
+  },
+  "23": {
+    "decision": "fix",
+    "haiku": "No offset bounds check\nCLVM may crash on bad input\nCheck or trust input"
+  },
+  "24": {
+    "decision": "fix",
+    "haiku": "Catch all errors now\n`except Exception` is best\nnot just file issues"
+  },
+  "25": {
+    "decision": "fix",
+    "haiku": "Markdown output nice\nbut needs semantic chunking\ntables and sections"
+  },
+  "26": {
+    "decision": "drop"
+  },
+  "27": {
+    "decision": "fix",
+    "haiku": "Magic number gone\n`Part.Precision.confusion()`\ncleaner, more precise"
+  },
+  "28": {
+    "decision": "fix",
+    "haiku": "Move class outside test\nAvoid pickling errors in DDP\nKeep outside function"
+  },
+  "29": {
+    "decision": "fix",
+    "haiku": "\"Proceed?\" prompt is wrong\u2014\nUndo works, no need to warn,\nMisleading message."
+  },
+  "30": {
+    "decision": "fix",
+    "haiku": "Ranks wait for transfer,\nOn-gpu broadcast slows all\u2014\nCPU shared memory"
+  },
+  "31": {
+    "decision": "fix",
+    "haiku": "Duplicate IDs found\u2014\nWarning suits better than crash;\n`ValueError` feels harsh."
+  },
+  "32": {
+    "decision": "fix",
+    "haiku": "Move test to the top,\nAvoid import dupes\u2014cleaner flow.\nWhy not earlier?"
+  },
+  "33": {
+    "decision": "fix",
+    "haiku": "`find -exec` denied\nknown allowlist cases made clear\nsafe, simple, tested"
+  },
+  "34": {
+    "decision": "fix",
+    "haiku": "camel_case_to_spaces\nBuild name from model, not raw\nTest updates needed"
+  },
+  "35": {
+    "decision": "fix",
+    "haiku": "Key sort, not just name\nDescending control now added\n`sort_key` flexible"
+  },
+  "36": {
+    "decision": "drop"
+  },
+  "37": {
+    "decision": "fix",
+    "haiku": "Cache shared across all stores\nNamed instances bring confusion\nPer-instance cache wins"
+  },
+  "46": {
+    "decision": "fix",
+    "haiku": "Return typed `message`\n`models.DbMessage` makes it clear\nNo more guess, just code"
+  },
+  "47": {
+    "decision": "fix",
+    "haiku": "Helper used in SDK too\u2014\nyou should accept `str | bytes | None`\n`payload` flexible"
+  },
+  "48": {
+    "decision": "fix",
+    "haiku": "`block_cache` misleads here \u2014\nit's height-to-hash, not blocks.\nUse `height_to_hash` now."
+  },
+  "49": {
+    "decision": "fix",
+    "haiku": "Fix mocks, use HTTPClient\nDrop `get_user`, keep mixins\nClean protocol now"
+  },
+  "50": {
+    "decision": "fix",
+    "haiku": "Regex removed, no check\n`ReturnCode:` lost\u2014the bug remains\nNegative codes lost"
+  },
+  "51": {
+    "decision": "fix",
+    "haiku": "Lowercase warns too\nEven with the correct case used\n`url_page.lower()` is same"
+  },
+  "52": {
+    "decision": "fix",
+    "haiku": "Copy only `copy_cache`\nSet threading=True for the transform\nRun safely, no risk"
+  },
+  "53": {
+    "decision": "fix",
+    "haiku": "Local build required\nTests error on CircleCI\n`args.local_build` is true"
+  },
+  "54": {
+    "decision": "fix",
+    "haiku": "DiceHelper, a phantom,\nMade only to call a method\u2014\nUse as member now."
+  },
+  "55": {
+    "decision": "fix",
+    "haiku": "This docstring's for whom?\nA dev finds it\u2014no need to search.\nSimpler `BaseHttpClient`"
+  }
+}
