@@ -1,11 +1,6 @@
 # Local context and reasoning (not for the public repo)
 CLAUDE.md
-
-
-
-
-SUMMARY.md
-
+notes/
 
 # Environment and secrets
 .env
