@@ -187,5 +187,101 @@
   "55": {
     "decision": "fix",
     "haiku": "This docstring's for whom?\nA dev finds it\u2014no need to search.\nSimpler `BaseHttpClient`"
+  },
+  "56": {
+    "decision": "fix",
+    "haiku": "Why check the branch here?\nJust confirm dir exists now\u2014\n`OPENPILOT_CACHE` suffices."
+  },
+  "57": {
+    "decision": "fix",
+    "haiku": "Piggyback on pop,\nNo timeout\u2014metrics ride pipe.\nRedis load stays light."
+  },
+  "58": {
+    "decision": "fix",
+    "haiku": "`KH_CHUNKS_OUTPUT_DIR`\nUse `getattr`\u2014avoid errors safely\n`None` if it's not present"
+  },
+  "59": {
+    "decision": "fix",
+    "haiku": "Remove this function,\nIt's `report_successful_task`\nNo manual stats."
+  },
+  "60": {
+    "decision": "fix",
+    "haiku": "Rate now set to 16k\nFFT now runs at 20Hz, not 10Hz\nCheck noise level now"
+  },
+  "61": {
+    "decision": "fix",
+    "haiku": "No HTTP in DB\nKeep layers clean, separate\nLet it bubble up"
+  },
+  "62": {
+    "decision": "fix",
+    "haiku": "'new folder' in quotes?\nUse `project_name` for the folder\nShorten, clarify."
+  },
+  "63": {
+    "decision": "fix",
+    "haiku": "Drop table once more?\nCache still holds\u2014clear it now.\n`DROP FORMAT SCHEMA CACHE`"
+  },
+  "64": {
+    "decision": "fix",
+    "haiku": "Reset scene, debug\nUID tracked, state set, envs all\n`debug`, not `info`"
+  },
+  "65": {
+    "decision": "fix",
+    "haiku": "Use `freeze_time` instead\nto control time precisely\nwith `freeze_time` in test"
+  },
+  "66": {
+    "decision": "fix",
+    "haiku": "Is user not found?\nRaise a 404, don't return `bool`\nConsistency wins."
+  },
+  "67": {
+    "decision": "fix",
+    "haiku": "Write 'Examples' here\ncaption too long by one dash\nadjust the line length"
+  },
+  "68": {
+    "decision": "fix",
+    "haiku": "Use `@cache` here today\nCleaner, simpler, no flag state\n`_config_loaded`"
+  },
+  "69": {
+    "decision": "fix",
+    "haiku": "No more local_cpu\nBuffer lost by default now\nSet explicitly"
+  },
+  "70": {
+    "decision": "fix",
+    "haiku": "Warning: Not aligned peers\nSanitizeString, AlertNotify\nMove comment to code"
+  },
+  "71": {
+    "decision": "fix",
+    "haiku": "Parallel run safe?\nIs this a race condition?\n`asyncio.gather` helps."
+  },
+  "72": {
+    "decision": "fix",
+    "haiku": "`sender` is not so clear,\n`stateManager` fits best\u2014\nclearer, no more doubt."
+  },
+  "73": {
+    "decision": "fix",
+    "haiku": "Chunk sizes differ here,\nProgress bar misleads sample count\u2014\nFix if simple, note."
+  },
+  "74": {
+    "decision": "fix",
+    "haiku": "Split models by type?\nOAuth2, API key split\nKeep them distinct, safe"
+  },
+  "75": {
+    "decision": "fix",
+    "haiku": "QUOTES, IDs, and escapes \u2014\nType hints? Yes, for clarity.\nCleaner, safer, typed code."
+  },
+  "76": {
+    "decision": "fix",
+    "haiku": "Using set is faster\nfor the path membership check\nthan list literal"
+  },
+  "77": {
+    "decision": "fix",
+    "haiku": "Remove one message\nBefore prompt update \u2014 check two\nAre needed instead"
+  },
+  "38": {
+    "decision": "fix",
+    "haiku": "No user? 403 now\nUnauthorized? 403 \u2014 no access\nDelete: 204, `Path` is done"
+  },
+  "39": {
+    "decision": "fix",
+    "haiku": "The test idles too long\u2014\nuse `mocktime` to skip delays,\navoid slow hardware woes."
   }
 }
