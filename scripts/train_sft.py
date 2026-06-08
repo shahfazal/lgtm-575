@@ -37,6 +37,7 @@ def train(rows, epochs=3, use_wandb=False):
     import os
 
     os.environ["HF_HOME"] = "/cache"
+    os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     if use_wandb:
         os.environ["WANDB_PROJECT"] = "lgtm-575"  # WANDB_API_KEY comes via the dotenv secret
     import torch
@@ -101,11 +102,14 @@ def train(rows, epochs=3, use_wandb=False):
     )
     model = get_peft_model(model, lora)
     model.print_trainable_parameters()
+    model.enable_input_require_grads()  # required for gradient checkpointing + LoRA
 
     args = TrainingArguments(
         output_dir="/cache/sft-out", num_train_epochs=epochs,
-        per_device_train_batch_size=4, gradient_accumulation_steps=2,
+        per_device_train_batch_size=1, gradient_accumulation_steps=8,
         learning_rate=2e-4, logging_steps=1, bf16=True,
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         report_to=(["wandb"] if use_wandb else []),
         run_name=f"gemma4-e4b-lora-{len(rows)}pairs-{epochs}ep",
         save_strategy="no",
