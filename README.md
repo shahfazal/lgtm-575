@@ -72,8 +72,9 @@ Diffs and reviewer comments come from the codereview-bench dataset (Python subse
 ## Links
 
 - Blog series: "PR Reviews in Haiku, and the Eval That Mattered More" (link when published)
-- Model (v0.1 LoRA adapter): on Hugging Face (link to follow)
-- Dataset source: ronantakizawa/codereview-bench
+- Model (v0.1 LoRA adapter): https://huggingface.co/shahfazal/lgtm-575-gemma4-e4b-v0.1
+- Training pairs (v0.1): https://huggingface.co/datasets/shahfazal/lgtm-575-training-pairs-v0.1
+- Dataset source: https://huggingface.co/datasets/ronantakizawa/codereview-bench
 
 ## License
 
