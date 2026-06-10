@@ -6,6 +6,15 @@ A fine-tune of Gemma 4 E4B that distills a PR code-review comment into a 5-7-5 h
 
 The substantive deliverable is the evaluation harness, not the model. Format-constrained generation is a domain where loss curves are unreliable signals of project quality, so an honest, deterministic eval is the methodologically interesting artifact. The model is the thing the harness was built to judge.
 
+## Status
+
+**The harness in `harness/` is the primary deliverable of this project.** It is what the blog series teaches and what Parts 2-4 will audit in increasing depth.
+
+The model weights are documented artifacts of the methodology, not the project's centerpiece.
+
+- **v0.1 (June 2026):** LoRA SFT on Gemma 4 E4B. Mixed result. Form did not improve to a statistically significant degree under SFT (McNemar's p=0.263, n=100). Content metrics improved substantially. Published as a documented baseline. See [Part 1](https://shahfazal.com/posts/the-eval-before-the-model/) of the blog series for the methodology. Model card: [shahfazal/lgtm-575-gemma4-e4b-v0.1](https://huggingface.co/shahfazal/lgtm-575-gemma4-e4b-v0.1).
+- **v1.0 (in progress):** Architecture 3 (reasoning tokens). Not yet released.
+
 ## The harness: three metrics
 
 | Metric | What it measures | How |
@@ -71,7 +80,7 @@ Diffs and reviewer comments come from the codereview-bench dataset (Python subse
 
 ## Links
 
-- Blog series: "PR Reviews in Haiku, and the Eval That Mattered More" (link when published)
+- Blog series: "PR Reviews in Haiku, and the Eval That Mattered More" (Part 1: https://shahfazal.com/posts/the-eval-before-the-model/)
 - Model (v0.1 LoRA adapter): https://huggingface.co/shahfazal/lgtm-575-gemma4-e4b-v0.1
 - Training pairs (v0.1): https://huggingface.co/datasets/shahfazal/lgtm-575-training-pairs-v0.1
 - Dataset source: https://huggingface.co/datasets/ronantakizawa/codereview-bench
