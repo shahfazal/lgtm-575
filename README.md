@@ -12,7 +12,7 @@ The substantive deliverable is the evaluation harness, not the model. Format-con
 
 The model weights are documented artifacts of the methodology, not the project's centerpiece.
 
-- **v0.1 (June 2026):** LoRA SFT on Gemma 4 E4B. Mixed result. Form did not improve to a statistically significant degree under SFT (McNemar's p=0.263, n=100). Content metrics improved substantially. Published as a documented baseline. See [Part 1](https://shahfazal.com/posts/the-eval-before-the-model/) of the blog series for the methodology. Model card: [shahfazal/lgtm-575-gemma4-e4b-v0.1](https://huggingface.co/shahfazal/lgtm-575-gemma4-e4b-v0.1).
+- **v0.1 (June 2026):** LoRA SFT on Gemma 4 E4B. Mixed result. Form did not improve to a statistically significant degree under SFT (McNemar's p=0.167, n=100). Content metrics improved substantially. Published as a documented baseline. See [Part 1](https://shahfazal.com/posts/the-eval-before-the-model/) of the blog series for the methodology. Model card: [shahfazal/lgtm-575-gemma4-e4b-v0.1](https://huggingface.co/shahfazal/lgtm-575-gemma4-e4b-v0.1).
 - **v1.0 (in progress):** Architecture 3 (reasoning tokens). Not yet released.
 
 ## The harness: three metrics
@@ -31,11 +31,11 @@ A pure LoRA SFT baseline with a mixed, honestly-reported result. Golden numbers 
 
 | Metric | Base floor | v0.1 | Golden | Verdict |
 |---|---|---|---|---|
-| #1 Form (valid 5-7-5) | 14% | 8% | >= 45% | Miss |
+| #1 Form (valid 5-7-5) | 14% | 7% | >= 45% | Miss |
 | #3 Relevance (real-pair mean) | 0.321 | 0.394 | >= 0.37 | Hit |
 | #2 Category (4-class macro-F1) | 0.319 | 0.458 | hold gap (>= +0.139) | Hit |
 
-Form regressed and the change is not statistically significant (McNemar exact p=0.263, n_discordant=20). Pure SFT on 113 pairs did not transfer the generate-check-revise loop's form skill into the weights. Relevance and category both cleared their targets. v0.1 ships as a documented baseline; v1.0 (reasoning-token architecture) is in progress.
+Form regressed and the change is not statistically significant (McNemar exact p=0.167, n_discordant=19). Pure SFT on 113 pairs did not transfer the generate-check-revise loop's form skill into the weights. Relevance and category both cleared their targets. v0.1 ships as a documented baseline; v1.0 (reasoning-token architecture) is in progress.
 
 ## Quick start
 

@@ -62,7 +62,8 @@ def count_line(line: str) -> LineCount:
     """Count spoken syllables in one haiku line.
 
     Tokenizes on whitespace. For each token: a snake_case identifier is split
-    on '_' and each part counted with pyphen; a known acronym is taken from the
+    on '_' and each part counted by the same rule a standalone token gets (the
+    acronym override table first, then pyphen); a known acronym is taken from the
     override table; anything else is counted with pyphen and, if it is not a
     known English word, flagged as low-confidence (the best-guess count is still
     included in the total).
@@ -77,7 +78,11 @@ def count_line(line: str) -> LineCount:
         if "_" in token:
             sn_split = token.split("_")
             for sn in sn_split:
-                total += _pyphen_count(sn)
+                # D-013 fix: a part that is a known acronym (api_key -> api) must
+                # use the override table, or it is silently undercounted (api -> 1
+                # via pyphen instead of 3). Standalone tokens already do this; the
+                # snake_case branch used to skip it.
+                total += ACRONYMS[sn.lower()] if sn.lower() in ACRONYMS else _pyphen_count(sn)
         elif token.lower() in ACRONYMS:
             total += ACRONYMS[token.lower()]
         else:
